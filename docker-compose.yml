@@ -1,0 +1,15 @@
+services:
+  order-cabinet:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: order-cabinet-853933
+    restart: unless-stopped
+    ports:
+      # Наружу не публикуем — доступ только через host reverse proxy (Nginx / Caddy)
+      - "127.0.0.1:8088:80"
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx
+      - /run
+      - /tmp

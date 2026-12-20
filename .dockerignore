@@ -1,0 +1,10 @@
+node_modules
+dist
+.git
+.github
+*.log
+coverage
+deploy
+docs
+SUBMISSION_DRAFT.md
+README.md
