@@ -223,6 +223,7 @@ export default function App() {
         />
 
         <StatusTimeline
+          paymentStatus={paymentStatus}
           scenario={scenario}
           currentStatus={processingStatus}
           history={combinedHistory}

@@ -14,11 +14,12 @@ import {
   XCircle,
 } from 'lucide-react';
 import { LINEAR_STEPS, getStepIndex } from '../lib/statuses';
-import type { DemoScenario, HistoryEvent, ProcessingStatus } from '../types/order';
+import type { DemoScenario, HistoryEvent, PaymentStatus, ProcessingStatus } from '../types/order';
 
 interface StatusTimelineProps {
   scenario: DemoScenario;
   currentStatus: ProcessingStatus;
+  paymentStatus?: PaymentStatus;
   history: HistoryEvent[];
   onOpenApprovalModal: () => void;
 }
@@ -42,6 +43,7 @@ function EventIcon({ kind }: { kind: HistoryEvent['kind'] }) {
 export function StatusTimeline({
   scenario,
   currentStatus,
+  paymentStatus,
   history,
   onOpenApprovalModal,
 }: StatusTimelineProps) {
@@ -58,6 +60,51 @@ export function StatusTimeline({
       : null;
 
   const isActionBox = scenario.requiresAction && !isCancelled;
+  const effectivePayment = paymentStatus ?? scenario.defaultPaymentStatus;
+
+  let bannerTitle = scenario.actionTitle;
+  let bannerDescription = scenario.actionDescription;
+  let displayHistory = history;
+
+  if (currentStatus === 'fulfillment' && effectivePayment !== 'paid') {
+    const copyByPayment: Record<
+      Exclude<PaymentStatus, 'paid'>,
+      { title: string; description: string; eventTitle: string; eventDesc: string; eventKind: HistoryEvent['kind'] }
+    > = {
+      unpaid: {
+        title: 'Комплектуем заказ на складе (постоплата)',
+        description:
+          'Отгрузка выполняется до поступления оплаты. Плановые сроки: 7 позиций — 2–3 рабочих дня, 3 позиции (включая демо-поз. № 10) — 5–7 рабочих дней.',
+        eventTitle: 'Оплата пока не поступила',
+        eventDesc: 'Статус оплаты «Не оплачен» не блокирует комплектацию и отгрузку.',
+        eventKind: 'system',
+      },
+      partially_paid: {
+        title: 'Комплектуем заказ при частичной оплате',
+        description:
+          'Получена часть суммы по счёту, сборка уже идёт. Плановые сроки: 7 позиций — 2–3 рабочих дня, 3 позиции (включая демо-поз. № 10) — 5–7 рабочих дней.',
+        eventTitle: 'Получена частичная оплата',
+        eventDesc: 'Комплектация и отгрузка продолжаются при статусе «Частично оплачен».',
+        eventKind: 'payment',
+      },
+      not_issued: {
+        title: 'Комплектуем заказ до выставления счёта',
+        description:
+          'Обработка и оплата ведутся раздельно. Плановые сроки: 7 позиций — 2–3 рабочих дня, 3 позиции (включая демо-поз. № 10) — 5–7 рабочих дней.',
+        eventTitle: 'Счёт пока не выставлен',
+        eventDesc: 'Статус оплаты «Счёт не выставлен» ведётся независимо от этапа отгрузки.',
+        eventKind: 'system',
+      },
+    };
+    const copy = copyByPayment[effectivePayment];
+    bannerTitle = copy.title;
+    bannerDescription = copy.description;
+    displayHistory = history.map((event) =>
+      event.id === 'h-ful-1'
+        ? { ...event, title: copy.eventTitle, description: copy.eventDesc, kind: copy.eventKind }
+        : event
+    );
+  }
 
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-card space-y-5">
@@ -99,7 +146,7 @@ export function StatusTimeline({
           <div className="space-y-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-sm sm:text-base font-semibold text-slate-900">
-                {scenario.actionTitle}
+                {bannerTitle}
               </h2>
               {isActionBox ? (
                 <span className="rounded-md bg-blue-600 px-2 py-0.5 text-[11px] font-semibold text-white">
@@ -112,7 +159,7 @@ export function StatusTimeline({
               ) : null}
             </div>
             <p className="text-sm text-slate-600 leading-relaxed">
-              {scenario.actionDescription}
+              {bannerDescription}
             </p>
             {nextStep && (
               <p className="text-xs text-slate-500 pt-0.5">
@@ -284,7 +331,7 @@ export function StatusTimeline({
           className="inline-flex items-center gap-2 text-xs font-medium text-slate-600 transition hover:text-slate-900"
         >
           <History className="h-3.5 w-3.5 text-slate-400" />
-          <span>История обработки ({history.length})</span>
+          <span>История обработки ({displayHistory.length})</span>
           {historyOpen ? (
             <ChevronUp className="h-3.5 w-3.5" />
           ) : (
@@ -294,7 +341,7 @@ export function StatusTimeline({
 
         {historyOpen && (
           <ul className="mt-3 space-y-2.5 border-l border-slate-200 pl-4 ml-1.5">
-            {history.map((event) => (
+            {displayHistory.map((event) => (
               <li key={event.id} className="relative">
                 <span className="absolute -left-[26px] top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-white ring-1 ring-slate-200">
                   <EventIcon kind={event.kind} />

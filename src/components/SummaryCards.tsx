@@ -98,7 +98,7 @@ export function SummaryCards({ metrics }: SummaryCardsProps) {
             <span>Цены появятся после подбора товаров у поставщиков — это не «0 ₽».</span>
           ) : metrics.hasPendingItems ? (
             <span>
-              Без учёта {metrics.pendingCount} {pluralizePositions(metrics.pendingCount)} в
+              Вне расчёта: {metrics.pendingCount} {pluralizePositions(metrics.pendingCount)} в
               подборе. Итог изменится после получения цены и согласования. Без отдельного НДС.
             </span>
           ) : (

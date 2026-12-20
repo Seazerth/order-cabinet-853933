@@ -27,7 +27,7 @@ export const LINEAR_STEPS: ProcessingStepMeta[] = [
     id: 'awaiting_approval',
     label: 'Ждёт вашего подтверждения',
     shortLabel: 'Согласование',
-    buyerHint: 'Покупатель проверяет аналоги, цены и сроки поставки перед фиксацией счёта.',
+    buyerHint: 'Вы проверяете аналоги, цены и сроки поставки перед фиксацией счёта.',
     requiresActionByDefault: true,
   },
   {
@@ -48,7 +48,7 @@ export const LINEAR_STEPS: ProcessingStepMeta[] = [
     id: 'completed',
     label: 'Выполнена',
     shortLabel: 'Выполнена',
-    buyerHint: 'Все позиции отгружены и получены покупателем.',
+    buyerHint: 'Все позиции отгружены и получены.',
     requiresActionByDefault: false,
   },
 ];
